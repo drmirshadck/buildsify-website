@@ -198,7 +198,7 @@ document.querySelectorAll('select[data-trades]').forEach(function(s){s.innerHTML
 document.querySelectorAll('select[data-dist]').forEach(function(s){s.innerHTML=DIST.map(function(d){return '<option>'+d[0]+'</option>'}).join('')});
 renderTiles();stage(0);syncAdmin();if(PAGE=='trade'){var c0=new URLSearchParams(location.search).get('c');openCat(DATA[c0]?c0:'engineers')}clock();setInterval(clock,30000);setMeter();
 try{if(localStorage.getItem('bs-lang')=='ml')setLang('ml')}catch(e){}
-(function(){var ld=document.getElementById('ld'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!ld||reduce||document.documentElement.classList.contains('noload')){if(ld)ld.remove();return}try{sessionStorage.setItem('bs-ld','1')}catch(e){}
+(function(){var ld=document.getElementById('ld'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!ld||reduce||document.documentElement.classList.contains('noload')){if(ld)ld.remove();return}
 document.body.classList.add('ldon');var T=['Clearing the plot','Laying the foundation','Raising the walls','Closing the roof','Finishing touches','Handover'],t0=performance.now(),D=3300,fin=false;
 function end(){if(fin)return;fin=true;ld.classList.add('done');document.body.classList.remove('ldon');setTimeout(function(){ld.remove()},1200)}
 function tick(now){var p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,2.2),n=Math.round(e*100);$('ldm').textContent=n+'%';$('ldn').textContent=String(n).padStart(3,'0')+' / 100';$('lds').textContent=T[Math.min(5,Math.floor(e*6))];if(p<1)requestAnimationFrame(tick);else setTimeout(end,350)}

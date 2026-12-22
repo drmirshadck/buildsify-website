@@ -243,3 +243,7 @@ form.box label{display:block}
 .enqf input,.enqf textarea{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:12px 14px;color:var(--ink);width:100%}
 .enqf textarea{min-height:90px}
 .qi .row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* about */
+.founder{display:grid;place-items:center;min-height:280px;background:linear-gradient(135deg,#0f4d3a,#1f6b52)}
+.founder .fi{font:700 84px var(--serif);color:#f6efe0;width:170px;height:170px;border-radius:50%;border:4px solid #c8643c;display:grid;place-items:center}

@@ -199,3 +199,37 @@ body{font-size:18px}
 .step .ph.clipbg{padding:0;overflow:hidden}
 .bigc{overflow:hidden}
 .fig .cap{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+
+/* ---- materials, new products, add form ---- */
+.matsec{margin-top:70px}
+.matsec h2{margin-top:6px}
+.frm.one{grid-template-columns:minmax(0,640px)}
+.okbox{margin-top:22px;border-radius:22px;background:#e7f0e6;border:1px solid var(--line);padding:26px 22px;max-width:640px}
+.okbox h2{font-size:clamp(24px,4vw,34px);margin:0 0 8px}
+.okbox p{margin:0 0 16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:6px}
+.prod{background:var(--bg2);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.prod.feat{border-color:var(--acc);box-shadow:0 0 0 2px rgba(194,77,29,.18)}
+.pimg{height:150px;background:#d9cfb8 center/cover;position:relative}
+.newb{position:absolute;left:12px;top:12px;background:#f2b632;color:#15291f;border-radius:999px;padding:4px 11px;font:800 11px var(--disp);letter-spacing:.06em}
+.newb.fb2{left:auto;right:12px;background:var(--acc);color:#fff}
+.pbd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pbd h3{font:700 19px/1.2 var(--serif);margin:0}
+.pm{margin:0;font-size:13px;color:var(--mute)}
+.pd{margin:0;font-size:14px;line-height:1.45}
+.price{margin-top:auto;padding-top:6px}
+.price b{font:700 18px var(--disp);color:var(--g)}
+.price span{font-size:13px;color:var(--mute)}
+.pbd .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.qbox{margin-top:36px;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:20px}
+.qi{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}
+.qi:first-of-type{border-top:0}
+.qi h4{margin:2px 0;font:700 17px var(--disp)}
+.qi p{margin:0;font-size:13px;color:var(--mute);max-width:60ch;overflow-wrap:anywhere}
+.cta2{margin-top:46px;display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;background:var(--g);color:#f5efe3;border-radius:26px;padding:28px 26px}
+.cta2 h2{margin:0 0 6px;color:#f5efe3}
+.cta2 .lead{color:#e6dfcf;margin:0;max-width:46ch}
+.cta2 .acts{display:flex;gap:10px;flex-wrap:wrap}
+.homep{margin-top:70px}
+.homep .pgrid{margin-bottom:20px}
+form.box label{display:block}

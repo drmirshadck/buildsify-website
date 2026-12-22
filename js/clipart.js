@@ -53,6 +53,7 @@ ids.forEach(function(id,i){s+='<rect x="'+pos[i][0]+'" y="'+pos[i][1]+'" width="
 STEPC[0]=V(s,'0 0 174 174')})();
 
 /* Gemini-drawn pictures replace the hand-drawn SVG clip-art */
+['architects','cementsteel','bricks','tileshop','painthw','timber','elecplumb','rental'].forEach(function(k){CL[k]=''});
 Object.keys(CL).forEach(function(k){CL[k]='<img class="ico" src="img/art/'+k+'.jpg" alt="" loading="lazy">'});
 STEPC=[0,1,2,3].map(function(i){return '<img class="stepimg" src="img/art/step'+i+'.jpg" alt="" loading="lazy">'});
 stageSVG=function(i){return '<img class="stageimg" src="img/art/stage'+i+'.jpg" alt="" loading="lazy">'};

@@ -26,6 +26,7 @@
       <label>Town<input name="town"></label>
       <label>GST number (optional)<input name="gst"></label>
       <label>About your shop<textarea name="about"></textarea></label>
+      <label>Photo or logo (optional)<input name="photo" type="file" accept="image/*"></label>
       <button class="btn acc" type="submit">Send for approval</button></form>
     <form class="box" id="f-brand" data-own="brand" hidden><h2>Brand</h2>
       <label>Brand name<input name="name" required></label>
@@ -46,10 +47,11 @@
       <label>Photo (optional)<input name="photo" type="file" accept="image/*"></label>
       <button class="btn acc" type="submit">Send for approval</button></form>
   </div>
-  <div class="box okbox" id="done" hidden><h2>Thank you. It is waiting for approval.</h2><p>In this sample, it is saved only in this browser. Switch on Admin view to approve it.</p><a class="btn acc" href="products.html">See new products</a></div>
+  <div class="box okbox" id="done" hidden><h2>Thank you. It is waiting for approval.</h2><p>The Buildsify team will check it before it goes live.</p><a class="btn acc" href="products.html">See new products</a></div>
 </div></section></main>
 <script src="js/clipart.js"></script>
 <script src="js/app.js"></script>
+<script src="js/live.js"></script>
 <script src="js/products.js"></script>
 </body>
 </html>

@@ -18,23 +18,28 @@
   <h2>Two ways to start.</h2>
   <p class="lead">Need someone for a job? Post it here. Work in the trade? Join the list. Both take two minutes.</p>
   <div class="frm">
-    <form class="box" id="job"><h2>Post a job</h2>
-      <label>Your name<input required></label>
-      <label>Phone number<input type="tel" required></label>
-      <label>Trade<select data-trades></select></label>
-      <label>District<select data-dist></select></label>
-      <label>What do you need done?<textarea></textarea></label>
+    <form class="box" id="job" data-own="job"><h2>Post a job</h2>
+      <label>Your name<input name="name" required></label>
+      <label>Phone number<input name="phone" type="tel" required></label>
+      <label>Trade<select name="cat" data-trades></select></label>
+      <label>District<select name="district" data-dist></select></label>
+      <label>What do you need done?<textarea name="details"></textarea></label>
       <button class="btn acc" type="submit">Send</button></form>
-    <form class="box" id="join"><h2>Join as a professional</h2>
-      <label>Your name<input required></label>
-      <label>Phone number<input type="tel" required></label>
-      <label>Trade<select data-trades></select></label>
-      <label>District<select data-dist></select></label>
-      <label>Licence number<input></label>
+    <form class="box" id="join" data-own="join"><h2>Join as a professional</h2>
+      <label>Your name<input name="name" required></label>
+      <label>Phone number<input name="phone" type="tel" required></label>
+      <label>Trade<select name="cat" data-trades></select></label>
+      <label>Speciality<select name="role"></select></label>
+      <label>District<select name="district" data-dist></select></label>
+      <label>Licence number<input name="licence"></label>
+      <label>About your work<textarea name="about"></textarea></label>
+      <label>Photo or logo (optional)<input name="photo" type="file" accept="image/*"></label>
       <button class="btn acc" type="submit">Send for review</button></form>
   </div>
+<div class="box okbox" id="done" hidden><h2>Thank you. We got it.</h2><p>The Buildsify team will check it and call you within two working days.</p></div>
 </div></section></main>
 <script src="js/clipart.js"></script>
 <script src="js/app.js"></script>
+<script src="js/live.js"></script>
 </body>
 </html>

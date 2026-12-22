@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Buildsify</title>
+<meta name="description" content="Buildsify: sample directory of engineers, contractors and building trades in Kerala. All content is made up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Malayalam:wght@300;400;500&family=Instrument+Serif&family=Dela+Gothic+One&family=Noto+Serif+Malayalam:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body data-page="admin">
+<main><section class="pg"><div class="wrap"><div class="mono mute">Admin</div><h1>Admin desk</h1><p class="lead" id="who">Checking your login...</p></div></section>
+<section class="sec"><div class="wrap">
+  <div class="box okbox" id="loginBox" hidden style="max-width:520px"><h2 style="margin-top:0">Admin login</h2><p>Enter the admin email. We will send you a login link.</p>
+    <div class="contact enqf"><input id="aE" type="email" placeholder="admin@email" autocomplete="email"><button class="btn acc" id="aGo" type="button">Send login link</button></div><p id="aMsg" class="mono mute"></p></div>
+  <div id="desk" hidden>
+    <div class="filters" id="atabs"></div>
+    <div id="alist"></div>
+    <div class="acts" style="margin-top:26px"><a class="btn" href="index.html">Back to the site</a><button class="btn" id="aOut" type="button">Log out</button></div>
+  </div>
+</div></section></main>
+<script src="js/clipart.js"></script>
+<script src="js/app.js"></script>
+<script src="js/live.js"></script>
+<script>
+(function(){
+var A=BSAPI.api,tab='wait',D={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ago(t){var d=(Date.now()-new Date(t))/36e5;return d<1?'just now':d<24?Math.round(d)+' h ago':Math.round(d/24)+' days ago'}
+function cn(id){var c=byId(id);return c?c.name:id}
+function row(kind,r){
+  var t=kind=='listings'?(r.kind=='shop'?'Shop or supplier':'Professional'):kind=='products'?'Product':kind=='brands'?'Brand':kind=='jobs'?'Job request':'Enquiry';
+  var nm=r.name||r.from_name,det=[];
+  if(kind=='listings')det=[cn(r.cat),r.role,r.owner&&'Owner: '+r.owner,r.phone,r.email,r.district,r.licence&&'Licence/GST: '+r.licence,r.about];
+  if(kind=='products')det=[cn(r.cat),r.brand,r.shop,r.district,r.price_from&&('₹'+r.price_from+(r.price_to?' to ₹'+r.price_to:'')),r.unit,r.descr];
+  if(kind=='brands')det=[r.makes,r.sold_in,r.contact,r.about];
+  if(kind=='jobs')det=[r.phone,cn(r.cat),r.district,r.details];
+  if(kind=='enquiries')det=['To: '+(r.target_name||''),r.from_phone,r.message];
+  var b='';var id=r.id;
+  if(kind=='jobs'||kind=='enquiries')b='<button data-d="'+kind+':'+id+'">Delete</button>';
+  else if(r.status=='pending')b='<button class="p" data-s="'+kind+':'+id+':approved">Approve</button><button data-s="'+kind+':'+id+':rejected">Reject</button>';
+  else{
+    if(kind=='listings')b+='<button data-f="'+kind+':'+id+':featured:'+(!r.featured)+'">'+(r.featured?'Remove promotion':'Promote')+'</button><button data-f="'+kind+':'+id+':verified:'+(!r.verified)+'">'+(r.verified?'Remove verified':'Mark verified')+'</button>';
+    if(kind=='products')b+='<button data-f="'+kind+':'+id+':featured:'+(!r.featured)+'">'+(r.featured?'Remove from home page':'Feature on home page')+'</button>';
+    b+='<button data-s="'+kind+':'+id+':rejected">Hide</button><button data-d="'+kind+':'+id+'">Delete</button>';
+  }
+  return '<div class="qi"><div><span class="mono mute">'+t+' · '+ago(r.created_at)+(r.status&&r.status!='pending'?' · '+r.status:'')+(r.featured?' · featured':'')+(r.verified?' · verified':'')+'</span><h4>'+esc(nm)+'</h4><p>'+det.filter(Boolean).map(esc).join(' · ')+'</p></div><div class="row">'+b+'</div></div>';
+}
+function render(){
+  var T=[['wait','Waiting'],['live','Live'],['jobs','Job requests'],['enq','Enquiries']];
+  var wait=['listings','products','brands'].reduce(function(n,k){return n+(D[k]||[]).filter(function(r){return r.status=='pending'}).length},0);
+  $('atabs').innerHTML=T.map(function(x){return '<button class="chip" aria-pressed="'+(tab==x[0])+'" data-t="'+x[0]+'">'+x[1]+(x[0]=='wait'?' ('+wait+')':x[0]=='jobs'?' ('+(D.jobs||[]).length+')':x[0]=='enq'?' ('+(D.enquiries||[]).length+')':'')+'</button>'}).join('');
+  var h='';
+  if(tab=='wait'||tab=='live'){var want=tab=='wait'?'pending':'approved';
+    ['listings','products','brands'].forEach(function(k){(D[k]||[]).filter(function(r){return tab=='wait'?r.status=='pending':r.status!='pending'}).forEach(function(r){h+=row(k,r)})});
+    if(!h)h='<p class="none" style="padding:24px">'+(tab=='wait'?'Nothing is waiting. New sign-ups will appear here.':'Nothing live yet.')+'</p>'}
+  if(tab=='jobs')h=(D.jobs||[]).map(function(r){return row('jobs',r)}).join('')||'<p class="none" style="padding:24px">No job requests yet.</p>';
+  if(tab=='enq')h=(D.enquiries||[]).map(function(r){return row('enquiries',r)}).join('')||'<p class="none" style="padding:24px">No enquiries yet.</p>';
+  $('alist').innerHTML='<div class="qbox">'+h+'</div>';tx();
+}
+function load(){
+  return Promise.all(['listings','products','brands','jobs','enquiries'].map(function(k){return A('GET',k+'?select=*&order=created_at.desc&limit=500').then(function(r){D[k]=r||[]})})).then(render).catch(function(x){toast('Could not load: '+x.message)});
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t){tab=t.dataset.t;render()}
+  else if(t.dataset.s){var z=t.dataset.s.split(':');A('PATCH',z[0]+'?id=eq.'+z[1],{status:z[2]},'return=minimal').then(function(){toast(z[2]=='approved'?'Approved. It is live now.':'Done');if(window.bsReloadReal)bsReloadReal();return load()}).catch(function(x){toast('Not saved: '+x.message)})}
+  else if(t.dataset.f){var f=t.dataset.f.split(':'),b={};b[f[2]]=f[3]=='true';A('PATCH',f[0]+'?id=eq.'+f[1],b,'return=minimal').then(function(){toast('Saved');return load()}).catch(function(x){toast('Not saved: '+x.message)})}
+  else if(t.dataset.d){var d=t.dataset.d.split(':');A('DELETE',d[0]+'?id=eq.'+d[1],undefined,'return=minimal').then(function(){toast('Deleted');return load()}).catch(function(x){toast('Not deleted: '+x.message)})}
+  else if(t.id=='aGo'){var em=$('aE').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$('aMsg').textContent='Enter a valid email.';return}$('aMsg').textContent='Sending...';BSAPI.sendLink(em).then(function(){$('aMsg').textContent='Done. Open the link in the email we sent to '+em+' on this device.'}).catch(function(x){$('aMsg').textContent='Could not send: '+x.message})}
+  else if(t.id=='aOut'){BSAPI.logout();location.href='index.html'}
+});
+BSAPI.ready.then(function(ok){
+  if(ok){$('who').textContent='Signed in as '+BSAPI.email()+'. Approve new sign-ups, feature and verify.';$('desk').hidden=false;load()}
+  else{$('who').textContent=BSAPI.email()?'Signed in as '+BSAPI.email()+', but this is not the admin email.':'Please log in.';$('loginBox').hidden=false}
+});
+})();
+</script>
+</body>
+</html>

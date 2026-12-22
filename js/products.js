@@ -40,25 +40,27 @@ var P=[
 ['p18','UPVC sliding window system','Sample brand F','glass','₹520 to ₹780','per sq ft','Termite-proof frames with a mesh shutter.','Southern Hardware','Thrissur',0]
 ].map(function(a){return {id:a[0],name:a[1],brand:a[2],cat:a[3],price:a[4],unit:a[5],desc:a[6],shop:a[7],city:a[8],isNew:!!a[9]}});
 
-ST.pf=ST.pf||{};ST.sub=ST.sub||[];
-var PAGE_=document.body.dataset.page;
+ST.pf=ST.pf||{};
+var PAGE_=document.body.dataset.page,REALP=[],NEWS=[];
 
 function allProducts(){
-  var extra=ST.sub.filter(function(x){return x.t=='product'&&x.s=='ok'}).map(function(x){var d=x.d;return {id:'u'+x.ts,name:d.name,brand:d.shop||'',cat:byId(d.cat)?d.cat:'cementsteel',price:'₹'+(d.pfrom||'?')+(d.pto?' to ₹'+d.pto:''),unit:d.unit?'per '+d.unit:'',desc:d.desc||'',shop:d.shop||'',city:d.district||'',isNew:true,img:x.img}});
-  return extra.concat(P);
+  var real=REALP.map(function(r){return {id:'r'+r.id,rid:r.id,real:true,name:r.name,brand:r.brand||'',cat:byId(r.cat)?r.cat:'cementsteel',price:r.price_from?('₹'+r.price_from+(r.price_to?' to ₹'+r.price_to:'')):'',unit:r.unit?'per '+r.unit:'',desc:r.descr||'',shop:r.shop||'',city:r.district||'',isNew:true,img:r.img,feat:!!r.featured}});
+  return real.concat(BS.sample?P:[]);
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function isFeat(p){return p.real?p.feat:ST.pf[p.id]}
 function pcard(p){
-  var c=byId(p.cat)||{name:'',id:p.cat},bg=p.img?p.img:'img/trades/'+p.cat+'.jpg',feat=ST.pf[p.id];
-  return '<article class="prod'+(feat?' feat':'')+'"><div class="pimg" style="background-image:url('+bg+')">'+(p.isNew?'<span class="newb">NEW</span>':'')+(feat?'<span class="newb fb2">Featured</span>':'')+'</div><div class="pbd"><span class="mono mute">'+esc(c.name)+'</span><h3>'+esc(p.name)+'</h3><p class="pm">'+esc(p.brand)+(p.shop&&p.shop!=p.brand?' · '+esc(p.shop):'')+(p.city?', '+esc(tr(p.city)):'')+'</p><p class="pd">'+esc(p.desc)+'</p><div class="price"><b>'+esc(p.price)+'</b> <span>'+esc(p.unit)+'</span></div><div class="row"><button class="p" data-toast="Sample only: nothing was sent">Get a quote</button><a class="btn" href="trade.html?c='+esc(p.cat)+'">See suppliers</a></div>'+
+  var c=byId(p.cat)||{name:'',id:p.cat},bg=p.img?p.img:'img/trades/'+p.cat+'.jpg',feat=isFeat(p);
+  return '<article class="prod'+(feat?' feat':'')+'"><div class="pimg" style="background-image:url('+esc(bg)+')">'+(p.isNew?'<span class="newb">NEW</span>':'')+(feat?'<span class="newb fb2">Featured</span>':'')+'</div><div class="pbd"><span class="mono mute">'+esc(c.name)+'</span><h3>'+esc(p.name)+'</h3><p class="pm">'+esc(p.brand)+(p.shop&&p.shop!=p.brand?' · '+esc(p.shop):'')+(p.city?', '+esc(tr(p.city)):'')+'</p><p class="pd">'+esc(p.desc)+'</p><div class="price"><b>'+esc(p.price)+'</b> <span>'+esc(p.unit)+'</span></div><div class="row"><button class="p" data-quote="'+esc(p.id)+'">Get a quote</button><a class="btn" href="trade.html?c='+esc(p.cat)+'">See suppliers</a></div>'+
   (admin?'<div class="adm"><button data-pf="'+esc(p.id)+'">'+(feat?'Remove from home page':'Feature on home page')+'</button></div>':'')+'</div></article>';
 }
 var pcat='All';
-function sorted(){return allProducts().sort(function(a,b){return (ST.pf[b.id]?1:0)-(ST.pf[a.id]?1:0)})}
+function sorted(){return allProducts().sort(function(a,b){return (isFeat(b)?1:0)-(isFeat(a)?1:0)})}
 
 function renderHome(){
   var e=$('homeProd');if(e===DUM)return;
-  e.innerHTML=sorted().slice(0,4).map(pcard).join('');tx(e);
+  var l=sorted().slice(0,4);$('newprod').hidden=!l.length;
+  e.innerHTML=l.map(pcard).join('');tx(e);
 }
 function renderPage(){
   if(PAGE_!='products')return;
@@ -67,14 +69,9 @@ function renderPage(){
   $('pchips').innerHTML=['All'].concat(Object.keys(cats)).map(function(id){var n=id=='All'?'All':byId(id).name;return '<button class="chip" aria-pressed="'+(id==pcat)+'" data-pc="'+id+'">'+n+'</button>'}).join('');
   list=list.filter(function(p){return (pcat=='All'||p.cat==pcat)&&(!q||(p.name+' '+p.brand+' '+p.shop+' '+(byId(p.cat)||{}).name).toLowerCase().indexOf(q)>=0)});
   $('pgrid').innerHTML=list.length?list.map(pcard).join(''):'<p class="none" style="padding:24px;background:var(--bg)">Nothing matches. Try another word.</p>';
-  // approval queue (admin only)
-  var wait=ST.sub.filter(function(x){return x.s=='w'});
-  $('queue').hidden=!(admin&&wait.length);
-  $('qlist').innerHTML=wait.map(function(x){var d=x.d,nm=d.name||d.shop||d.brand||'';
-    return '<div class="qi"><div><span class="mono mute">'+({shop:'Shop or supplier',brand:'Brand',product:'Product'})[x.t]+'</span><h4>'+esc(nm)+'</h4><p>'+esc(Object.keys(d).filter(function(k){return d[k]&&k!='name'}).map(function(k){return d[k]}).join(' · '))+'</p></div><div class="row"><button class="p" data-ap="'+x.ts+'">Approve</button><button data-rj="'+x.ts+'">Reject</button></div></div>'}).join('');
-  var ok=ST.sub.filter(function(x){return x.s=='ok'&&x.t!='product'});
-  $('newShops').hidden=!ok.length;
-  $('nsl').innerHTML=ok.map(function(x){var d=x.d;return '<div class="qi"><div><span class="mono mute">'+({shop:'Shop or supplier',brand:'Brand'})[x.t]+'</span><h4>'+esc(d.name||d.shop||d.brand)+'</h4><p>'+esc([d.cat||d.makes,d.town||d.where,d.district].filter(Boolean).join(' · '))+'</p></div></div>'}).join('');
+  $('queue').hidden=!admin;
+  $('newShops').hidden=!NEWS.length;
+  $('nsl').innerHTML=NEWS.map(function(x){return '<div class="qi"><div><span class="mono mute">'+x.t+'</span><h4>'+esc(x.name)+'</h4><p>'+esc(x.line)+'</p></div></div>'}).join('');
   tx();
 }
 window.onAdmin=function(){renderPage();renderHome()};
@@ -82,10 +79,23 @@ window.onAdmin=function(){renderPage();renderHome()};
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;
   if(t.dataset.pc){pcat=t.dataset.pc;renderPage()}
-  else if(t.dataset.pf){var id=t.dataset.pf;ST.pf[id]=!ST.pf[id];if(!ST.pf[id])delete ST.pf[id];saveSt();toast(ST.pf[id]?'Now featured on the home page':'Removed from the home page');renderPage();renderHome()}
-  else if(t.dataset.ap||t.dataset.rj){var ts=+(t.dataset.ap||t.dataset.rj);ST.sub.forEach(function(x){if(x.ts==ts)x.s=t.dataset.ap?'ok':'no'});saveSt();toast(t.dataset.ap?'Approved':'Rejected');renderPage();renderHome()}
+  else if(t.dataset.pf){
+    var id=t.dataset.pf,p=allProducts().filter(function(x){return x.id==id})[0];
+    if(p&&p.real){BSAPI.api('PATCH','products?id=eq.'+p.rid,{featured:!p.feat},'return=minimal').then(function(){REALP.forEach(function(r){if(r.id==p.rid)r.featured=!r.featured});toast(!p.feat?'Now featured on the home page':'Removed from the home page');renderPage();renderHome()}).catch(function(x){toast('Not saved: '+x.message)})}
+    else{ST.pf[id]=!ST.pf[id];if(!ST.pf[id])delete ST.pf[id];saveSt();toast(ST.pf[id]?'Now featured on the home page':'Removed from the home page');renderPage();renderHome()}
+  }
+  else if(t.dataset.quote){
+    var id2=t.dataset.quote,p2=allProducts().filter(function(x){return x.id==id2})[0];
+    if(p2&&p2.real)quoteBox(p2);else toast('Sample only: nothing was sent');
+  }
   else if(t.dataset.tab){showTab(t.dataset.tab)}
+  else if(t.id=='qsend'){
+    var n=$('qn').value.trim(),ph=$('qp').value.trim(),m=$('qm').value.trim(),p3=window.quoteP;
+    if(n.length<2||ph.length<6){toast(L('Please add your name and phone number.','പേരും ഫോൺ നമ്പറും ചേർക്കൂ.'));return}
+    BSAPI.api('POST','enquiries',{target_kind:'product',target_id:p3.rid,target_name:p3.name,from_name:n,from_phone:ph,message:m},'return=minimal').then(function(){$('ov').hidden=true;toast(L('Sent. The Buildsify team will pass it on.','അയച്ചു. Buildsify ടീം ഇത് കൈമാറും.'))}).catch(function(x){toast('Not sent: '+x.message)});
+  }
 });
+function quoteBox(p){window.quoteP=p;$('panel').innerHTML='<button class="x" id="cl">Close</button><h3 style="margin-top:46px">'+esc(p.name)+'</h3><p>'+L('Ask for a price. The Buildsify team passes your request to the seller.','വില ചോദിക്കൂ. നിങ്ങളുടെ അഭ്യർത്ഥന Buildsify ടീം വിൽപ്പനക്കാരന് കൈമാറും.')+'</p><div class="contact enqf"><input id="qn" placeholder="'+L('Your name','നിങ്ങളുടെ പേര്')+'"><input id="qp" type="tel" placeholder="'+L('Your phone number','നിങ്ങളുടെ ഫോൺ നമ്പർ')+'"><textarea id="qm" placeholder="'+L('How many, and where to deliver?','എത്ര വേണം, എവിടെ എത്തിക്കണം?')+'"></textarea><button class="btn acc" id="qsend">'+L('Send','അയയ്ക്കുക')+'</button></div>';$('ov').hidden=false;tx($('panel'))}
 if($('pq2')!==DUM)$('pq2').addEventListener('input',renderPage);
 
 /* add.html */
@@ -93,24 +103,19 @@ function showTab(n){
   ['shop','brand','product'].forEach(function(k){var f=$('f-'+k);if(f!==DUM)f.hidden=(k!=n);var b=document.querySelector('[data-tab="'+k+'"]');if(b)b.setAttribute('aria-pressed',k==n)});
   $('done').hidden=true;
 }
-function small(file,cb){
-  if(!file){cb('');return}
-  var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var w=Math.min(520,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);cb(c.toDataURL('image/jpeg',.6))};im.onerror=function(){cb('')};im.src=fr.result};fr.onerror=function(){cb('')};fr.readAsDataURL(file);
-}
-document.addEventListener('submit',function(e){
-  var f=e.target;if(!f.hasAttribute('data-own'))return;e.preventDefault();
-  var d={};new FormData(f).forEach(function(v,k){if(typeof v=='string')d[k]=v.trim()});
-  var file=f.querySelector('input[type=file]'),fl=file&&file.files&&file.files[0];
-  small(fl,function(img){
-    ST.sub.push({t:f.dataset.own,d:d,img:img,s:'w',ts:Date.now()});
-    try{saveSt()}catch(x){}
-    f.reset();$('done').hidden=false;$('done').scrollIntoView({behavior:'smooth',block:'center'});tx($('done'));toast('Saved in this browser (sample)');
-  });
-});
 if(PAGE_=='add'){
-  document.querySelectorAll('select[data-mats]').forEach(function(s){s.innerHTML=CATS.filter(function(c){return c.m}).map(function(c){return '<option>'+c.name+'</option>'}).join('')});
-  var cs=document.querySelectorAll('select[data-all]');cs.forEach(function(s){s.innerHTML=CATS.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>'}).join('')});
+  document.querySelectorAll('select[data-mats]').forEach(function(s){s.innerHTML=CATS.filter(function(c){return c.m}).map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>'}).join('')});
+  document.querySelectorAll('select[data-all]').forEach(function(s){s.innerHTML=CATS.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>'}).join('')});
   var h=(location.hash||'#shop').slice(1);showTab(['shop','brand','product'].indexOf(h)>=0?h:'shop');
 }
+
+/* load real products, new shops and brands */
+function loadP(){
+  var a=BSAPI.api('GET','products?select=*&status=eq.approved&order=created_at.desc&limit=500').then(function(r){REALP=r||[]}).catch(function(){});
+  var b=PAGE_=='products'?Promise.all([BSAPI.api('GET','brands?select=name,makes,sold_in&status=eq.approved&order=created_at.desc&limit=12'),BSAPI.api('GET','listings?select=name,cat,district&kind=eq.shop&status=eq.approved&order=created_at.desc&limit=12')]).then(function(x){
+    NEWS=(x[1]||[]).map(function(r){return {t:'Shop or supplier',name:r.name,line:[(byId(r.cat)||{}).name,r.district].filter(Boolean).join(' · ')}}).concat((x[0]||[]).map(function(r){return {t:'Brand',name:r.name,line:[r.makes,r.sold_in].filter(Boolean).join(' · ')}}))}).catch(function(){}):Promise.resolve();
+  return Promise.all([a,b]);
+}
 renderPage();renderHome();
+loadP().then(function(){return BSAPI.ready}).then(function(){renderPage();renderHome()});
 })();

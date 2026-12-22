@@ -233,3 +233,13 @@ body{font-size:18px}
 .homep{margin-top:70px}
 .homep .pgrid{margin-bottom:20px}
 form.box label{display:block}
+
+/* live listings */
+.newtag{background:#e7f0e6;color:#0f4d3a;border-radius:999px;padding:3px 10px;font-weight:800}
+.smpt{position:absolute;right:14px;top:14px;background:#efe6d2;color:#667568;border-radius:999px;padding:2px 9px;font:700 11px var(--disp);letter-spacing:.05em}
+.pcard{position:relative}
+.enqf{display:grid;gap:10px}
+.enqf input,.enqf textarea,.box input,.box select,.box textarea{font:600 15px var(--disp)}
+.enqf input,.enqf textarea{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:12px 14px;color:var(--ink);width:100%}
+.enqf textarea{min-height:90px}
+.qi .row{display:flex;gap:8px;flex-wrap:wrap}
